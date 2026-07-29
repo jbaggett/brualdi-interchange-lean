@@ -32,6 +32,10 @@ else. Anything not on that list is *proved here*.
 `.github/workflows/verify.yml` runs all of this on GitHub's runners on every push, and adds an
 independent kernel re-check of every compiled file (`leanchecker`).
 
+**`VERIFICATION_2026-07-29.md`** records a further check made after the tag was cut: the main theorem
+is also accepted by `nanoda`, a separate implementation of the Lean 4 kernel written in Rust, with a
+control run confirming that the same checker rejects known-unsound exports.
+
 ## What to read
 
 - **`brualdi_lean/TRUST_SURFACE.md`** — start here. It states the final theorem, explains the
