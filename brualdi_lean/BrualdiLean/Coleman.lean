@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 Jeffrey S. Baggett. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Jeffrey S. Baggett
+-/
+/-
   Brualdi-MH -- Coleman decomposition layer (Lean 4, mathlib v4.31.0).
 
   READER NOTE (grep-for-axiom): the two `axiom` declarations in this file —
@@ -8,6 +13,7 @@
   transport lemmas below can use them. EVERY Coleman statement in this file is a THEOREM:
   Thm 1.5 and Prop 1.1(c) are proved from first principles (DPC.lean/DPC2.lean/Thm15.lean)
   and imported — nothing of Coleman's is assumed. See EXPECTED_AXIOMS.txt for the full trace.
+
   This file owns the CITED-AXIOM layer and the decomposed Coleman CORE-prime proof. The
   definitions live in ColemanDefs.lean (split 2026-07-06); the from-scratch proof files
   DPC.lean/DPC2.lean are imported BELOW the definitions and ABOVE this file, so the former
@@ -269,7 +275,10 @@ theorem CORE' {ranks : List Nat} (hcanon : CanonicalCTRanks ranks) :
     9:371-377, Theorem 3.1, read verbatim from the original 2026-07-06; also stated verbatim in
     Brualdi–Manber 1983 p.158): any two matrices in a nonempty class A(R,S) are joined by a finite
     sequence of interchanges, so G(R,S) is connected. AUDITED 2026-07-03. (Relocated here from
-    Sec5.lean 2026-07-06 so the derived `weak_ct_product` below can transport connectivity.) -/
+    Sec5.lean 2026-07-06 so the derived `weak_ct_product` below can transport connectivity.)
+    CITEKEY ryserCombinatorialPropertiesMatrices1957 -- added 2026-08-23 so Paper-realization's
+    provenance gate can join this axiom to a bibliography entry mechanically; the source was already
+    identified in the prose above and cited in that paper's Section 10.4. -/
 axiom flipGraph_connected {m n : ℕ} (r : Fin m → ℕ) (s : Fin n → ℕ)
     (hne : Nonempty (MarginClass r s)) : (Brualdi.flipGraph r s).Connected
 

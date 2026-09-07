@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 Jeffrey S. Baggett. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Jeffrey S. Baggett
+-/
+/-
 # AltProofs — the §4 Claim, machine-checked as printed
 
 ARCHITECTURE NOTE (2026-07-05, Jeff's call): the MAINLINE proofs now follow the paper's

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 Jeffrey S. Baggett. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Jeffrey S. Baggett
+-/
+/-
   Brualdi-MH -- Ryser 2-switch existence (Tier-2 discharge of `interchange_has_edge`).
 
   Goal: a nontrivial interchange graph has an edge. Transported across the interchange

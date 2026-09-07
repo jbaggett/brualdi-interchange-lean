@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 Jeffrey S. Baggett. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Jeffrey S. Baggett
+-/
+/-
 DPC2.lean — Tier 2 of the §7 discharge program: the hypercube paired 2-DPC theorem
 (the content of axiom A3), by induction on the rank list. 2026-07-06, "finish them".
 

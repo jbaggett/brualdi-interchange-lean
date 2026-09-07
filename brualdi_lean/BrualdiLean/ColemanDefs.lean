@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 Jeffrey S. Baggett. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Jeffrey S. Baggett
+-/
+/-
   Brualdi-MH -- core definitions layer (Lean 4, mathlib v4.31.0).
 
   SPLIT OUT of Coleman.lean on 2026-07-06 (the A2/A3 flip): this file owns every ledger

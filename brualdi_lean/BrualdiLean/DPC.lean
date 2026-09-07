@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 Jeffrey S. Baggett. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Jeffrey S. Baggett
+-/
+/-
 DPC.lean — side branch toward discharging the §7 axioms (2026-07-06, Jeff's call).
 
 Tier 1: `prop11c_proved` — Coleman et al. 2025, Proposition 1.1(c) (the equitable

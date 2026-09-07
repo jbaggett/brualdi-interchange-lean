@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 Jeffrey S. Baggett. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Jeffrey S. Baggett
+-/
+/-
   §4 (reduction_decompose): a Cartesian-product interchange graph `G ≃g A □ B` is maximally Hamiltonian,
   given the factors are smaller interchange graphs that are MH (the induction hypothesis).
 
@@ -16,9 +21,11 @@
             factors, so the §4 IH applies. (Superseded the `cartesian_factor_interchange` contract.)
     [DONE]  `boxProd_hamConnected` — the all-pairs case-split ASSEMBLY (verified): reduces the
             non-bipartite branch to the two sub-lemmas below; both-bipartite is impossible (proper_color).
-    [TODO]  `boxProd_hamConn_both_nonbip` — both factors Hamilton-connected ⇒ product Hamilton-connected
-            (generalised-endpoint snake; reuse the `snakeList` machinery with per-column prescribed ends).
-    [TODO]  `boxProd_hamConn_one_bip` — Proposition 4.1 doubled-layer parity absorber (incl. the K₂ prism):
+    [DONE]  `boxProd_hamConn_both_nonbip` (line ~2975) — both factors Hamilton-connected ⇒ product
+            Hamilton-connected. PROVED; this header said [TODO] long after it landed and misled a
+            reader on 2026-08-28. The file has no `sorry`; trust the declarations, not this list.
+    [DONE]  `boxProd_hamConn_one_bip` (line ~3067) — Proposition 4.1 doubled-layer parity absorber
+            (incl. the K₂ prism):
             `A` balanced-bipartite + spanning-2-laceable, `B` non-bip Hamilton-connected ⇒ product
             Hamilton-connected. The hard one (Lemma 4.2 terminals + controlled spanning walks of B).
     [TODO]  wire `reduction_decompose` in Ledger: bipartite branch = `reduction_bipartite`; non-bip branch

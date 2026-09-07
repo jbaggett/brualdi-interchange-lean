@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 Jeffrey S. Baggett. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Jeffrey S. Baggett
+-/
+/-
 # Gale–Ryser existence, self-contained (foundations-only)
 
 `galeRyser_exists`: a margin class `MarginClass r s` is nonempty as soon as the total masses

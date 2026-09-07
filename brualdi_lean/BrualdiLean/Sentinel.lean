@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 Jeffrey S. Baggett. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Jeffrey S. Baggett
+-/
+/-
   FIDELITY SENTINELS — definition sanity / vacuity checks.
 
   A green build only certifies "the proof is valid GIVEN the definitions and axioms". These sentinels guard

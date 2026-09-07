@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 Jeffrey S. Baggett. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Jeffrey S. Baggett
+-/
+/-
 # §4 as printed — Proposition 4.1 by the paper's walk device
 
 This file re-proves the one-bipartite-factor case of §4 (the paper's Proposition 4.1)

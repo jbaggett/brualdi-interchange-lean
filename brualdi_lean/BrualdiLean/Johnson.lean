@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 Jeffrey S. Baggett. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Jeffrey S. Baggett
+-/
+/-
   Family 1 of the Brualdi path-3 program: for m <= 2, the interchange graph G(r,s) is
   isomorphic to a JOHNSON graph J(f,k), hence MH by Alspach's theorem.
 

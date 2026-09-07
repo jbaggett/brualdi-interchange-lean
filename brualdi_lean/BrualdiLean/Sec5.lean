@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 Jeffrey S. Baggett. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Jeffrey S. Baggett
+-/
+/-
   §5 (reduction_pivot): abstract pivot quotients and the fibre-threading assembly.
 
   This file deliberately stays independent of `Ledger.lean`: it imports only the common Coleman layer and
@@ -194,7 +199,10 @@ axiom active_prime_cell_varies {m n : ℕ} (r : Fin m → ℕ) (s : Fin n → �
     the book's exact hypothesis), a non-bipartite interchange graph contains a triangle. Nonemptiness
     is supplied by `hnb` (an empty class admits the trivial proper colouring). RE-AUDITED 2026-07-04
     against the book PDF (statement extracted verbatim; no sortedness hypothesis in 6.3.4);
-    previously this axiom bundled the Brualdi–Manber Thm 9 bridge — now debundled below. -/
+    previously this axiom bundled the Brualdi–Manber Thm 9 bridge — now debundled below.
+    CITEKEY brualdiCombinatorialMatrixClasses2006 -- added 2026-08-23 so Paper-realization's
+    provenance gate can join this axiom to a bibliography entry mechanically; the source was already
+    identified in the prose above and cited in that paper's Section 10.4. -/
 axiom invariantFree_nonbip_has_triangle {m n : ℕ} (r : Fin m → ℕ) (s : Fin n → ℕ)
     (hvar : ∀ i j, CellVaries r s i j)
     (hnb : ¬ ∃ col : MarginClass r s → Bool, ∀ M N, (flipGraph r s).Adj M N → col M ≠ col N) :
@@ -203,6 +211,13 @@ axiom invariantFree_nonbip_has_triangle {m n : ℕ} (r : Fin m → ℕ) (s : Fin
 
 /-- The active/prime form used by §5, now a **theorem**: the invariant-free hypothesis of
     Thm 6.3.4 is supplied by Brualdi–Manber Thm 9 (`active_prime_cell_varies`). -/
+theorem nonbip_has_triangle_of_cellVaries {m n : ℕ} (r : Fin m → ℕ) (s : Fin n → ℕ)
+    (_hact : IsActive r s) (hvar : ∀ i j, CellVaries r s i j)
+    (hnb : ¬ ∃ col : MarginClass r s → Bool, ∀ M N, (flipGraph r s).Adj M N → col M ≠ col N) :
+    ∃ M0 M1 M2 : MarginClass r s,
+      (flipGraph r s).Adj M0 M1 ∧ (flipGraph r s).Adj M1 M2 ∧ (flipGraph r s).Adj M0 M2 := by
+  exact invariantFree_nonbip_has_triangle r s hvar hnb
+
 theorem nonbip_has_triangle {m n : ℕ} (r : Fin m → ℕ) (s : Fin n → ℕ)
     (hact : IsActive r s) (hprime : ¬ IsDecomposable (flipGraph r s))
     (hnb : ¬ ∃ col : MarginClass r s → Bool, ∀ M N, (flipGraph r s).Adj M N → col M ≠ col N) :
@@ -212,7 +227,8 @@ theorem nonbip_has_triangle {m n : ℕ} (r : Fin m → ℕ) (s : Fin n → ℕ)
     by_contra h
     rw [not_nonempty_iff] at h
     exact hnb ⟨fun _ => false, fun M => (h.false M).elim⟩
-  exact invariantFree_nonbip_has_triangle r s (active_prime_cell_varies r s hact hprime hne) hnb
+  exact nonbip_has_triangle_of_cellVaries r s hact
+    (active_prime_cell_varies r s hact hprime hne) hnb
 
 /-- The concrete data needed after the §5 line-choice, parity, and IH path extraction are complete. -/
 structure PivotThreadData {V : Type u} [Fintype V] [DecidableEq V]
@@ -6199,14 +6215,16 @@ def ResidueCases {m n : ℕ} {r : Fin m → ℕ} {s : Fin n → ℕ}
   ((sepRowSet a b).card = 3 ∧ (sepColSet a b).card = 2)
 
 /-- Stage A residue case split for Lemma 5.11 (buffer existence) under the no-buffer hypothesis. -/
-theorem residue_cases_of_no_buffer {m n : ℕ} (r : Fin m → ℕ) (s : Fin n → ℕ)
-    (hact : IsActive r s) (hprime : ¬ IsDecomposable (flipGraph r s))
+theorem residue_cases_of_no_buffer_of_cellVaries {m n : ℕ}
+    (r : Fin m → ℕ) (s : Fin n → ℕ)
+    (hact : IsActive r s) (hvar : ∀ i j, CellVaries r s i j)
     (hnb : ¬ ∃ col : MarginClass r s → Bool, IsProper2Coloring (flipGraph r s) col)
     (a b : MarginClass r s) (hab : a ≠ b)
     (hno : ∀ line : Fin m ⊕ Fin n, lineSeparates a b line → ¬ lineFibreNonbip (r := r) (s := s) line) :
     ResidueCases a b := by
   classical
-  rcases nonbip_has_triangle r s hact hprime hnb with ⟨M0, M1, M2, h01, h12, h02⟩
+  rcases nonbip_has_triangle_of_cellVaries r s hact hvar hnb with
+    ⟨M0, M1, M2, h01, h12, h02⟩
   have _huses := no_buffer_forces_triangle_uses_sep (a := a) (b := b)
     (M0 := M0) (M1 := M1) (M2 := M2) hno h01 h12 h02
   have _hclass := triangle_classification h01 h12 h02
@@ -6235,6 +6253,15 @@ theorem residue_cases_of_no_buffer {m n : ℕ} (r : Fin m → ℕ) (s : Fin n �
     rcases hR_cases with hR_eq_two | hR_eq_three
     · exact Or.inl ⟨hR_eq_two, hC_eq_two⟩
     · exact Or.inr (Or.inr ⟨hR_eq_three, hC_eq_two⟩)
+
+theorem residue_cases_of_no_buffer {m n : ℕ} (r : Fin m → ℕ) (s : Fin n → ℕ)
+    (hact : IsActive r s) (hprime : ¬ IsDecomposable (flipGraph r s))
+    (hnb : ¬ ∃ col : MarginClass r s → Bool, IsProper2Coloring (flipGraph r s) col)
+    (a b : MarginClass r s) (hab : a ≠ b)
+    (hno : ∀ line : Fin m ⊕ Fin n, lineSeparates a b line → ¬ lineFibreNonbip (r := r) (s := s) line) :
+    ResidueCases a b := by
+  exact residue_cases_of_no_buffer_of_cellVaries r s hact
+    (active_prime_cell_varies r s hact hprime ⟨a⟩) hnb a b hab hno
 
 /-- Under the Stage A residue alternatives, wide row pairs have a unique two-row support. -/
 theorem atMostOne_wide_row_pair {m n : ℕ} {r : Fin m → ℕ} {s : Fin n → ℕ}
@@ -7108,10 +7135,10 @@ private theorem row_switch_cases {m n : ℕ}
         have hset := hV_support cc d hw
         exact hdV' (by simpa [hset] using (by simp : d ∈ ({cc, d} : Finset (Fin n))))
 
-private theorem unique_wide_pair_stageB_row_branch_contradiction {m n : ℕ}
+private theorem unique_wide_pair_stageB_row_branch_contradiction_of_cellVaries {m n : ℕ}
     {r : Fin m → ℕ} {s : Fin n → ℕ}
     (hact : IsActive r s) (_hm : 3 ≤ m) (_hn : 3 ≤ n)
-    (hprime : ¬ IsDecomposable (flipGraph r s))
+    (hvar : ∀ i j, CellVaries r s i j)
     {p q : Fin m} (hpqwide : WideRowPair r s p q)
     (hrow_unique :
       ∀ p q p' q' : Fin m, WideRowPair r s p q → WideRowPair r s p' q' →
@@ -7173,7 +7200,7 @@ private theorem unique_wide_pair_stageB_row_branch_contradiction {m n : ℕ}
       N.val x d = M.val x d)
   have hMS : M ∈ S := by
     simp [S, A0, D0]
-  rcases active_prime_cell_varies r s hact hprime ⟨M⟩ x d with ⟨M1, M2, hvar⟩
+  rcases hvar x d with ⟨M1, M2, hvar⟩
   have hvarM : M1.val x d ≠ M.val x d ∨ M2.val x d ≠ M.val x d := by
     by_cases h1 : M1.val x d = M.val x d
     · right
@@ -7278,6 +7305,25 @@ private theorem unique_wide_pair_stageB_row_branch_contradiction {m n : ℕ}
       hrow_unique hcol_unique hNij hNi'j' hNij' hNi'j
       hN'ij hN'i'j' hN'ij' hN'i'j hout
 
+private theorem unique_wide_pair_stageB_row_branch_contradiction {m n : ℕ}
+    {r : Fin m → ℕ} {s : Fin n → ℕ}
+    (hact : IsActive r s) (_hm : 3 ≤ m) (_hn : 3 ≤ n)
+    (hprime : ¬ IsDecomposable (flipGraph r s))
+    {p q : Fin m} (hpqwide : WideRowPair r s p q)
+    (hrow_unique :
+      ∀ p q p' q' : Fin m, WideRowPair r s p q → WideRowPair r s p' q' →
+        ({p, q} : Finset (Fin m)) = ({p', q'} : Finset (Fin m)))
+    (hcol_unique :
+      ∀ i j i' j' : Fin n, WideColPair r s i j → WideColPair r s i' j' →
+        ({i, j} : Finset (Fin n)) = ({i', j'} : Finset (Fin n))) :
+    False := by
+  have hne : Nonempty (MarginClass r s) := by
+    rcases hpqwide with ⟨_, M, _⟩
+    exact ⟨M⟩
+  exact unique_wide_pair_stageB_row_branch_contradiction_of_cellVaries
+    (r := r) (s := s) hact _hm _hn (active_prime_cell_varies r s hact hprime hne)
+    hpqwide hrow_unique hcol_unique
+
 private def stageBTransposeMat {m n : ℕ} (M : ZeroOneMat m n) : ZeroOneMat n m :=
   fun j i => M i j
 
@@ -7321,6 +7367,38 @@ private theorem stageB_isDecomposable_congr {V W : Type} [Fintype V] [Fintype W]
   exact ⟨W₁, W₂, dW₁, dW₂, fW₁, fW₂, A, B, hnt₁, hnt₂, hIA, hIB,
     ⟨e.symm.trans eprod⟩⟩
 
+private theorem unique_wide_pair_stageB_col_branch_contradiction_of_cellVaries {m n : ℕ}
+    {r : Fin m → ℕ} {s : Fin n → ℕ}
+    (hact : IsActive r s) (_hm : 3 ≤ m) (_hn : 3 ≤ n)
+    (hvar : ∀ i j, CellVaries r s i j)
+    {i j : Fin n} (hijwide : WideColPair r s i j)
+    (hrow_unique :
+      ∀ p q p' q' : Fin m, WideRowPair r s p q → WideRowPair r s p' q' →
+        ({p, q} : Finset (Fin m)) = ({p', q'} : Finset (Fin m)))
+    (hcol_unique :
+      ∀ i j i' j' : Fin n, WideColPair r s i j → WideColPair r s i' j' →
+        ({i, j} : Finset (Fin n)) = ({i', j'} : Finset (Fin n))) :
+    False := by
+  classical
+  have hvarT : ∀ i j, CellVaries s r i j := by
+    intro i j
+    rcases hvar j i with ⟨M, N, hMN⟩
+    exact ⟨stageBTransposeMargin M, stageBTransposeMargin N,
+      by simpa [stageBTransposeMargin, stageBTransposeMat] using hMN⟩
+  exact unique_wide_pair_stageB_row_branch_contradiction_of_cellVaries
+    (r := s) (s := r) ⟨hact.2, hact.1⟩ _hn _hm hvarT
+    ((wideCol_iff_wideRow_transpose r s i j).mp hijwide)
+    (by
+      intro p q p' q' hpq hpq'
+      exact hcol_unique p q p' q'
+        ((wideCol_iff_wideRow_transpose r s p q).mpr hpq)
+        ((wideCol_iff_wideRow_transpose r s p' q').mpr hpq'))
+    (by
+      intro a b a' b' hab hab'
+      exact hrow_unique a b a' b'
+        ((wideCol_iff_wideRow_transpose s r a b).mp hab)
+        ((wideCol_iff_wideRow_transpose s r a' b').mp hab'))
+
 private theorem unique_wide_pair_stageB_col_branch_contradiction {m n : ℕ}
     {r : Fin m → ℕ} {s : Fin n → ℕ}
     (hact : IsActive r s) (_hm : 3 ≤ m) (_hn : 3 ≤ n)
@@ -7333,24 +7411,35 @@ private theorem unique_wide_pair_stageB_col_branch_contradiction {m n : ℕ}
       ∀ i j i' j' : Fin n, WideColPair r s i j → WideColPair r s i' j' →
         ({i, j} : Finset (Fin n)) = ({i', j'} : Finset (Fin n))) :
     False := by
+  have hne : Nonempty (MarginClass r s) := by
+    rcases hijwide with ⟨_, M, _, _, _⟩
+    exact ⟨M⟩
+  exact unique_wide_pair_stageB_col_branch_contradiction_of_cellVaries
+    (r := r) (s := s) hact _hm _hn (active_prime_cell_varies r s hact hprime hne)
+    hijwide hrow_unique hcol_unique
+
+private theorem unique_wide_pair_stageB_contradiction_of_cellVaries {m n : ℕ}
+    {r : Fin m → ℕ} {s : Fin n → ℕ}
+    (hact : IsActive r s) (_hm : 3 ≤ m) (_hn : 3 ≤ n)
+    (hvar : ∀ i j, CellVaries r s i j)
+    (hwide :
+      (∃ p q : Fin m, WideRowPair r s p q) ∨
+        (∃ i j : Fin n, WideColPair r s i j))
+    (hrow_unique :
+      ∀ p q p' q' : Fin m, WideRowPair r s p q → WideRowPair r s p' q' →
+        ({p, q} : Finset (Fin m)) = ({p', q'} : Finset (Fin m)))
+    (hcol_unique :
+      ∀ i j i' j' : Fin n, WideColPair r s i j → WideColPair r s i' j' →
+        ({i, j} : Finset (Fin n)) = ({i', j'} : Finset (Fin n))) :
+    False := by
   classical
-  have hprimeT : ¬ IsDecomposable (flipGraph s r) := by
-    intro hdec
-    rcases flipGraph_transpose r s with ⟨e⟩
-    exact hprime (stageB_isDecomposable_congr e.symm hdec)
-  exact unique_wide_pair_stageB_row_branch_contradiction
-    (r := s) (s := r) ⟨hact.2, hact.1⟩ _hn _hm hprimeT
-    ((wideCol_iff_wideRow_transpose r s i j).mp hijwide)
-    (by
-      intro p q p' q' hpq hpq'
-      exact hcol_unique p q p' q'
-        ((wideCol_iff_wideRow_transpose r s p q).mpr hpq)
-        ((wideCol_iff_wideRow_transpose r s p' q').mpr hpq'))
-    (by
-      intro a b a' b' hab hab'
-      exact hrow_unique a b a' b'
-        ((wideCol_iff_wideRow_transpose s r a b).mp hab)
-        ((wideCol_iff_wideRow_transpose s r a' b').mp hab'))
+  rcases hwide with hrow | hcol
+  · rcases hrow with ⟨p, q, hpqwide⟩
+    exact unique_wide_pair_stageB_row_branch_contradiction_of_cellVaries
+      (r := r) (s := s) hact _hm _hn hvar hpqwide hrow_unique hcol_unique
+  · rcases hcol with ⟨i, j, hijwide⟩
+    exact unique_wide_pair_stageB_col_branch_contradiction_of_cellVaries
+      (r := r) (s := s) hact _hm _hn hvar hijwide hrow_unique hcol_unique
 
 private theorem unique_wide_pair_stageB_contradiction {m n : ℕ}
     {r : Fin m → ℕ} {s : Fin n → ℕ}
@@ -7366,19 +7455,20 @@ private theorem unique_wide_pair_stageB_contradiction {m n : ℕ}
       ∀ i j i' j' : Fin n, WideColPair r s i j → WideColPair r s i' j' →
         ({i, j} : Finset (Fin n)) = ({i', j'} : Finset (Fin n))) :
     False := by
-  classical
-  rcases hwide with hrow | hcol
-  · rcases hrow with ⟨p, q, hpqwide⟩
-    exact unique_wide_pair_stageB_row_branch_contradiction
-      (r := r) (s := s) hact _hm _hn hprime hpqwide hrow_unique hcol_unique
-  · rcases hcol with ⟨i, j, hijwide⟩
-    exact unique_wide_pair_stageB_col_branch_contradiction
-      (r := r) (s := s) hact _hm _hn hprime hijwide hrow_unique hcol_unique
+  have hne : Nonempty (MarginClass r s) := by
+    rcases hwide with ⟨p, q, hpqwide⟩ | ⟨i, j, hijwide⟩
+    · rcases hpqwide with ⟨_, M, _, _, _⟩
+      exact ⟨M⟩
+    · rcases hijwide with ⟨_, M, _, _, _⟩
+      exact ⟨M⟩
+  exact unique_wide_pair_stageB_contradiction_of_cellVaries
+    (r := r) (s := s) hact _hm _hn (active_prime_cell_varies r s hact hprime hne)
+    hwide hrow_unique hcol_unique
 
 /-- Lemma 5.11 (buffer existence): a separating row or column has a non-bipartite fibre. -/
-theorem buffer_line_exists {m n : ℕ} (r : Fin m → ℕ) (s : Fin n → ℕ)
+theorem buffer_line_exists_of_cellVaries {m n : ℕ} (r : Fin m → ℕ) (s : Fin n → ℕ)
     (hact : IsActive r s) (_hm : 3 ≤ m) (_hn : 3 ≤ n)
-    (hprime : ¬ IsDecomposable (flipGraph r s))
+    (hvar : ∀ i j, CellVaries r s i j)
     (hnb : ¬ ∃ col : MarginClass r s → Bool, IsProper2Coloring (flipGraph r s) col)
     (a b : MarginClass r s) (hab : a ≠ b) :
     ∃ line : Fin m ⊕ Fin n, lineSeparates a b line ∧ lineFibreNonbip (r := r) (s := s) line := by
@@ -7388,17 +7478,27 @@ theorem buffer_line_exists {m n : ℕ} (r : Fin m → ℕ) (s : Fin n → ℕ)
       lineSeparates a b line → ¬ lineFibreNonbip (r := r) (s := s) line := by
     intro line hsep hnbuf
     exact hnone ⟨line, hsep, hnbuf⟩
-  have hres := residue_cases_of_no_buffer r s hact hprime hnb a b hab hno
+  have hres := residue_cases_of_no_buffer_of_cellVaries r s hact hvar hnb a b hab hno
   have hwide :
       (∃ p q : Fin m, WideRowPair r s p q) ∨
         (∃ i j : Fin n, WideColPair r s i j) := by
-    rcases nonbip_has_triangle r s hact hprime hnb with ⟨M0, M1, M2, h01, h12, h02⟩
+    rcases nonbip_has_triangle_of_cellVaries r s hact hvar hnb with
+      ⟨M0, M1, M2, h01, h12, h02⟩
     exact triangle_wide_pair h01 h12 h02
   have _hrow_unique := atMostOne_wide_row_pair (a := a) (b := b) hno hres
   have _hcol_unique := atMostOne_wide_col_pair (a := a) (b := b) hno hres
   exact False.elim
-    (unique_wide_pair_stageB_contradiction (r := r) (s := s) hact _hm _hn hprime
+    (unique_wide_pair_stageB_contradiction_of_cellVaries (r := r) (s := s) hact _hm _hn hvar
       hwide _hrow_unique _hcol_unique)
+
+theorem buffer_line_exists {m n : ℕ} (r : Fin m → ℕ) (s : Fin n → ℕ)
+    (hact : IsActive r s) (_hm : 3 ≤ m) (_hn : 3 ≤ n)
+    (hprime : ¬ IsDecomposable (flipGraph r s))
+    (hnb : ¬ ∃ col : MarginClass r s → Bool, IsProper2Coloring (flipGraph r s) col)
+    (a b : MarginClass r s) (hab : a ≠ b) :
+    ∃ line : Fin m ⊕ Fin n, lineSeparates a b line ∧ lineFibreNonbip (r := r) (s := s) line := by
+  exact buffer_line_exists_of_cellVaries r s hact _hm _hn
+    (active_prime_cell_varies r s hact hprime ⟨a⟩) hnb a b hab
 
 theorem boundary_interchange_yields_alternate_config {m n : ℕ}
     {L : Fin (m + 1)} {i j : Fin n} {M M' : ZeroOneMat (m + 1) n} (hij : i ≠ j)

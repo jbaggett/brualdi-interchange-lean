@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 Jeffrey S. Baggett. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Jeffrey S. Baggett
+-/
+/-
 Prop16Cases.lean — Tier 3: the case analysis of Coleman et al. 2025, Proposition 1.6.
 
 Case 1 (`prop16_case1`): every copy meets at most `n − 1` pairs. Within-copy pairs are

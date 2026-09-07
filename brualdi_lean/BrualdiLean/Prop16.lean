@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 Jeffrey S. Baggett. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Jeffrey S. Baggett
+-/
+/-
 Prop16.lean — Tier 3 (continued): infrastructure for mechanizing Coleman et al. 2025,
 Proposition 1.6 (the weld induction step), toward discharging axiom A1 (`coleman_thm15`).
 

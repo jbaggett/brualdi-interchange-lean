@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 Jeffrey S. Baggett. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Jeffrey S. Baggett
+-/
+/-
 Thm15.lean — Tier 3 (final stage): discharging axiom A1 (`coleman_thm15`).
 
 Coleman et al. 2025, Theorem 1.5, by rank induction over `IsColemanTree`:
