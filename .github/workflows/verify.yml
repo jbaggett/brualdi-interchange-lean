@@ -1,7 +1,8 @@
-# Independent verification of the Paper 1 theorem, on GitHub's runners.
-# Gate 1: the whole development builds, and Sec5 really is compiled (it was once silently skipped).
-# Gate 2: the axiom trace of brualdi_MH is exactly Lean's three axioms plus the cited externals.
-# Gate 3: an independent kernel re-check of every .olean.
+# Independent verification of the formalization, on GitHub's runners.
+# Gate 1: the library builds, and its root module really was compiled.
+# Gate 2: the axiom trace of every declaration in CheckAxioms.lean is exactly Lean's three axioms.
+# Gate 3: an independent kernel re-check (leanchecker) of every compiled module, one at a time.
+# Gate 4: the trust surface maps every statement of `paper_v5` and claims no cited axiom.
 name: build-and-verify
 on: [push, workflow_dispatch]
 defaults:
@@ -18,42 +19,34 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Fetch mathlib cache
         run: lake exe cache get
-      - name: Build (gate 1)
-        run: |
-          lake build
-          test -f .lake/build/lib/lean/BrualdiLean/Sec5.olean
-      - name: Axiom trace (gate 2)
-        run: |
-          lake env lean CheckAxioms.lean | tee /tmp/trace.txt
-          grep -q "propext" /tmp/trace.txt
-          test "$(grep -c 'Brualdi.Ledger.' /tmp/trace.txt)" -le 8
+      - name: Build and axiom trace (gates 1 and 2)
+        run: bash check_axioms.sh
       - name: Independent kernel re-check (gate 3)
-        run: lake env leanchecker BrualdiLean
-      - name: Published docs match the trace (gate 4)
-        # The trust surface is the document a referee reads to decide what this proof assumes.
-        # If it ever disagrees with the actual kernel trace, it is worse than no document, so
-        # this gate fails the build rather than let the two drift apart.
+        # One module per run bounds memory: each run imports its environment once.
+        run: |
+          set -euo pipefail
+          for f in $(find BrualdiLean -name '*.lean' | sort) BrualdiLean.lean; do
+            m=$(echo "${f%.lean}" | tr / .)
+            echo "leanchecker $m"
+            lake env leanchecker "$m"
+          done
+      - name: The trust surface matches the development (gate 4)
         run: |
           python3 - <<'PY'
-          import re, subprocess, sys
-          out = subprocess.run(["lake","env","lean","CheckAxioms.lean"],
-                               capture_output=True, text=True).stdout
-          trace = re.search(r"depends on axioms: \[(.*?)\]", out, re.S)
-          if not trace:
-              sys.exit("could not read the axiom trace")
-          names = [n.strip().split(".")[-1] for n in trace.group(1).split(",")]
-          cited = [n for n in names if n not in ("propext","choice","sound")]
-          doc = "".join(open(f, encoding="utf-8").read()
-                        for f in ("TRUST_SURFACE.md", "PROOFS.md"))
-          missing = [n for n in cited if n not in doc]
+          import re, sys
+          main = open("BrualdiLean/InterchangeV5/Main.lean", encoding="utf-8").read()
+          conj = re.search(r"theorem paper_v5 :(.*?):=", main, re.S).group(1)
+          names = [x.strip() for x in conj.replace("∧", "\n").split("\n") if x.strip()]
+          doc = open("TRUST_SURFACE.md", encoding="utf-8").read()
+          missing = [n for n in names if f"`{n}`" not in doc]
           if missing:
-              sys.exit(f"the published docs do not document these cited axioms: {missing}")
-          n = len(cited)
-          words = {1:"one",2:"two",3:"three",4:"four",5:"five",6:"six",7:"seven",
-                   8:"eight",9:"nine",10:"ten"}
-          wrong = [w for k,w in words.items()
-                   if k != n and re.search(rf"\b{w}\s+cited\s+axioms\b", doc, re.I)]
-          if wrong:
-              sys.exit(f"a published doc claims '{wrong[0]} cited axioms'; the trace carries {n}")
-          print(f"OK: the published docs document all {n} cited axioms, and no others")
+              sys.exit(f"TRUST_SURFACE.md does not map these statements of paper_v5: {missing}")
+          if not re.search(rf"\b{len(names)} statements\b", doc):
+              sys.exit(f"TRUST_SURFACE.md does not state the count of {len(names)} statements")
+          for f in ("TRUST_SURFACE.md", "../README.md"):
+              t = open(f, encoding="utf-8").read()
+              for m in re.finditer(r"([\w-]+)\s+cited\s+axioms?\b", t, re.I):
+                  if m.group(1).lower() not in ("no", "the"):
+                      sys.exit(f"{f} mentions '{m.group(0)}', but the trace carries no cited axiom")
+          print(f"OK: all {len(names)} statements of paper_v5 are mapped, and no cited axiom is claimed")
           PY

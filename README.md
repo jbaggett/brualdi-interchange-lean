@@ -11,59 +11,50 @@ interchange. Brualdi conjectured that `G(R,S)` is always Hamiltonian. The paper 
 statement that `G(R,S)` is **maximally Hamiltonian**: Hamilton-laceable when bipartite,
 Hamilton-connected when not.
 
-**This repository is the proof, checked by machine.** The composed statement is proved from Lean's
-foundations together with seven cited results of the literature, and nothing else. No assumption of
-ours remains.
+**This repository formalizes the whole paper, in its revised version of December 2026, following
+its proofs.** Every result and every claim of the paper is proved from Lean's three foundational
+axioms and nothing else. That includes the main theorem, Corollaries 1.2 and 1.3, the worked example
+and the counterexamples of the last section. It also covers the four published theorems the paper
+uses (Ryser; Brualdi, Theorem 6.3.4; Naddef and Pulleyblank; Alspach), which are proved here too.
+There are no cited axioms.
 
 ## Verify it yourself
 
 ```sh
 cd brualdi_lean
-lake exe cache get                                    # fetch the mathlib build cache
-lake build                                            # gate 1: the development compiles
-test -f .lake/build/lib/lean/BrualdiLean/Sec5.olean   #         ... and Section 5 really was built
-lake env lean CheckAxioms.lean                        # gate 2: print the axiom trace
+lake exe cache get          # fetch the mathlib build cache
+bash check_axioms.sh        # build, then compare the axiom trace with EXPECTED_AXIOMS.txt
+lake env leanchecker BrualdiLean   # optional: re-check every compiled module in the kernel
 ```
 
-The last command prints the complete trust boundary of the main theorem: Lean's own three axioms
-(`propext`, `Classical.choice`, `Quot.sound`) together with the cited external results, and nothing
-else. Anything not on that list is *proved here*.
+`check_axioms.sh` builds the library and checks that the root module was really compiled. It then
+prints the axioms on which the main theorem, the corollaries, `paper_v5` (the conjunction of every
+formal statement of the paper) and the four published theorems depend. The script fails unless each
+list is exactly `propext`, `Classical.choice`, `Quot.sound`.
 
-`.github/workflows/verify.yml` runs all of this on GitHub's runners on every push, and adds an
-independent kernel re-check of every compiled file (`leanchecker`).
-
-**`VERIFICATION_2026-07-29.md`** records a further check made after the tag was cut: the main theorem
-is also accepted by `nanoda`, a separate implementation of the Lean 4 kernel written in Rust, with a
-control run confirming that the same checker rejects known-unsound exports.
+`.github/workflows/verify.yml` runs all of this on GitHub's runners on every push.
 
 ## What to read
 
-- **`brualdi_lean/TRUST_SURFACE.md`** — start here. It states the final theorem, explains the
-  definitions it factors through, identifies every cited axiom on the kernel trace, and quotes the
-  corresponding statement from the literature, so that a reader can decide whether *the Lean theorem is
-  the paper's theorem*. Part I is a guided tour; Part II is a definition-by-definition and
-  axiom-by-axiom reference. It contains the map from the paper's numbered results to their formal
-  counterparts, the full axiom trace, and the quoted source statement for each cited axiom.
-- **`brualdi_lean/PROOFS.md`** — the proofs in English: one entry per result, each giving the
-  statement, a step-by-step account of the Lean proof keyed to source lines, and a proof
-  reconstructed from the formal development alone.
+- **`brualdi_lean/TRUST_SURFACE.md`**: start here. The kernel certifies the deductions; it cannot
+  certify that the formal statements say what the paper says. This file says which three files hold
+  the definitions and statements, maps each of the paper's 58 claims to its formal statement and
+  proof, and describes how the four published theorems are proved.
+- The paper itself is the English proof. The Lean development follows it section by section.
 
-The kernel certifies the deduction. It cannot certify that the formal statement means what the English
-statement means, nor that the cited theorems say what we claim they say. Those two things are what the
-trust surface is for, and they are where a skeptical reader should spend their attention.
+## Versions
 
-## What is here, and what is not
+- **`v5`**: this formalization, of the revised paper (December 2026). Tagged; immutable.
+- **`arxiv-v3`**: the earlier formalization, of the arguments in arXiv versions 1–4 of the paper.
+  That version assumed seven results from the literature as axioms. Its record of an independent
+  kernel check (`nanoda`) is `VERIFICATION_2026-07-29.md` at that tag. `arxiv-v1` is its first
+  release.
+- **`realization-dep-v1`**: a fixed state of the earlier development on which the authors'
+  formalization of realization graphs depends.
 
-`brualdi_lean/` is the Lean development for the paper: the 20 modules on which the main theorem
-`Brualdi.Ledger.brualdi_MH` depends, including machine-checked proofs of the disjoint-path-cover
-results the paper imports, and independent alternate proofs of several lemmas. It is the complete
-dependency closure of the theorem, and nothing beyond it: work on adjacent problems lives elsewhere and
-is not part of this artifact.
+`main` may move ahead of the tags. To reproduce what a paper version claims, check out its tag.
 
 - Toolchain: `lean-toolchain` (`leanprover/lean4:v4.31.0`); mathlib pinned in `lakefile.toml`.
-- [arXiv:2607.13165](https://arxiv.org/abs/2607.13165) cites this repository at the immutable tag
-  [`arxiv-v1`](https://github.com/jbaggett/brualdi-interchange-lean/tree/arxiv-v1). Use that tag to
-  reproduce exactly what the paper claims; `main` may move ahead of it.
 
 ## License
 
