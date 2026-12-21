@@ -17,6 +17,7 @@ import BrualdiLean.InterchangeV5.Example62
 import BrualdiLean.InterchangeV5.Remarks
 import BrualdiLean.InterchangeV5.DegreeSequences
 import BrualdiLean.InterchangeV5.Coverage
+import BrualdiLean.InterchangeV5.Connectivity
 
 /-!
 # The main theorem of the v5 paper
@@ -103,7 +104,7 @@ theorem brualdiFirstQuestion : BrualdiFirstQuestion := brualdiFirstQuestion_of c
 from citations of other people's work and reports of computation.  `paper_v5` is their conjunction,
 so `#print axioms paper_v5` (in `CheckAxioms.lean`) is the trust surface of the whole paper. -/
 
-/-- The conjunction of all 58 statements of `Statements.lean` and `Supplement.lean`. -/
+/-- The conjunction of all 59 statements of `Statements.lean` and `Supplement.lean`. -/
 theorem paper_v5 :
     Theorem11 ∧
     Theorem11Fin ∧
@@ -162,7 +163,8 @@ theorem paper_v5 :
     Example62 ∧
     Example62More ∧
     Remark8Five ∧
-    Remark8Eleven :=
+    Remark8Eleven ∧
+    RemarkPatternConnected :=
   ⟨theorem11,
     theorem11Fin,
     corollary12,
@@ -220,6 +222,7 @@ theorem paper_v5 :
     example62,
     example62More,
     remark8Five,
-    remark8Eleven⟩
+    remark8Eleven,
+    remarkPatternConnected⟩
 
 end Brualdi.InterchangeV5

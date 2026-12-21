@@ -313,4 +313,18 @@ def Example62More : Prop :=
     ∀ X Y : Cls R62 S62, X.val = ex62Path[5]! → rowPattern Y.val 2 = {0} →
       ((IG R62 S62).Adj X Y ↔ Y.val = ex62Path[6]! ∨ Y.val = ex62Path[8]!)
 
+/-! ## Added with the review of the revised manuscript (2026-12-21) -/
+
+/-- Section 8: the matroid of Lemma 4.3 has a single component.  In an invariant-free class no
+proper nonempty set `T` of columns meets every realizable pattern of a row in the same number of
+elements.  Every basis of a matroid meets each component in the same number of elements
+(Bondy–Ingleton, proof of Lemma 1), so the matroid is connected; with `n ≥ 3` columns it is not a
+digon, and Bondy–Ingleton's theorem makes `Q_L` edge-pancyclic.  Those last two steps are
+citations; this statement is the part the paper proves. -/
+def RemarkPatternConnected : Prop :=
+  ∀ (ι κ : Type) [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+    (r : ι → ℕ) (s : κ → ℕ) (L : ι), IsInvariantFree r s →
+    ∀ T : Finset κ, T.Nonempty → T ≠ Finset.univ →
+      ∃ p q : Finset κ, Realizable r s L p ∧ Realizable r s L q ∧ (p ∩ T).card ≠ (q ∩ T).card
+
 end Brualdi.InterchangeV5

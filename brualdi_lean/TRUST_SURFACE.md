@@ -44,11 +44,13 @@ It is the same statement as the main theorem of the earlier formalization (tag `
 The statements were written before their proofs. They were read against the paper by an
 independent reviewer (an AI reviewer, Claude), which found none false or vacuous. A statement that
 cannot be satisfied would prove nothing, so this check matters. The claims it found missing were
-then added, as the last section of `Supplement.lean`, and are proved in `Coverage.lean`.
+then added, in a later section of `Supplement.lean`, and are proved in `Coverage.lean`. One statement
+came after that audit: `RemarkPatternConnected`, added with the review of the revised manuscript, in
+the last section of `Supplement.lean`, and proved in `Connectivity.lean`.
 
 ## 3. Map from the paper to the formalization
 
-`paper_v5` (in `Main.lean`) is the conjunction of the 58 statements below, so its axiom trace covers
+`paper_v5` (in `Main.lean`) is the conjunction of the 59 statements below, so its axiom trace covers
 all of them. A module marked "Main (from X)" proves the result in `X` from named hypotheses (a theorem
 ending in `_of`); `Main.lean` discharges the hypotheses.
 
@@ -112,12 +114,17 @@ ending in `_of`); `Main.lean` discharges the hypotheses.
 | Example 6.2: the `K₂` fibers, the 33 edges, the forced exit | `Example62More` | `example62More` | Coverage |
 | §8: the degree sequence `(3,2,2,2,1)` | `Remark8Five` | `remark8Five` | DegreeSequences |
 | §8: an eleven-vertex sequence failing at every vertex | `Remark8Eleven` | `remark8Eleven` | DegreeSequences |
+| §8: in an invariant-free class, no proper nonempty set of columns meets every realizable pattern of a row in the same number of elements (so the matroid of Lemma 4.3 is connected) | `RemarkPatternConnected` | `remarkPatternConnected` | Connectivity |
 
 The two counterexamples of Section 8 are proved with explicit realizations and explicit failures of
 basis exchange. Each failure is certified by the Erdős–Gallai inequality, which is proved in the
 module by counting edges. Example 6.2 is proved by kernel `decide` on explicit finite data: the row
 sums leave six or four possible rows, the column sums prune these, and the printed path is checked
 for distinctness and exhaustive coverage of the class. No result uses `native_decide`.
+
+The pancyclicity remark of Section 8 combines `RemarkPatternConnected` with two facts it cites rather
+than proves: every basis of a matroid meets each component in the same number of elements, and the
+theorem of Bondy and Ingleton (1976) on edge-pancyclic basis graphs. Those two are not formalized.
 
 ## 4. The four published theorems
 
@@ -138,8 +145,8 @@ follow their own routes rather than the sources', and each module's header recor
 `Statements.lean` and `Supplement.lean` fix the statements. Each section of the paper is proved in its
 own module, in the paper's order: `Gamma` and `Blocks` (§2.4), `ClassIsos` (§2.2), `Products` and
 `CTLaceable` (§3), `Fibers`, `Matroid` and `StepLemma` (§4), `Triangles` (§5), `Gluing` (§6), and
-`Assembly` and `Realization` (§7). Then come `Example62`, `Remarks`, `DegreeSequences` and
-`Coverage`, which prove the remaining statements. `Main.lean` assembles everything. The product
+`Assembly` and `Realization` (§7). Then come `Example62`, `Remarks`, `DegreeSequences`,
+`Coverage` and `Connectivity`, which prove the remaining statements. `Main.lean` assembles everything. The product
 constructions of `Products.lean` are copied from the authors' formalization of realization graphs.
 
 The Lean code was developed with AI-assisted tools (Anthropic Claude; OpenAI GPT/Codex) under the

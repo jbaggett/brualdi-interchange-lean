@@ -16,7 +16,9 @@ its proofs.** Every result and every claim of the paper is proved from Lean's th
 axioms and nothing else. That includes the main theorem, Corollaries 1.2 and 1.3, the worked example
 and the counterexamples of the last section. It also covers the four published theorems the paper
 uses (Ryser; Brualdi, Theorem 6.3.4; Naddef and Pulleyblank; Alspach), which are proved here too.
-There are no cited axioms.
+There are no cited axioms. Results of other authors that the paper mentions without using in a
+proof, such as the pancyclicity theorem of Bondy and Ingleton recalled in its last section, are not
+formalized. The paper's own step in that remark is formalized, as `RemarkPatternConnected`.
 
 ## Verify it yourself
 
@@ -38,7 +40,7 @@ list is exactly `propext`, `Classical.choice`, `Quot.sound`.
 
 - **`brualdi_lean/TRUST_SURFACE.md`**: start here. The kernel certifies the deductions; it cannot
   certify that the formal statements say what the paper says. This file says which three files hold
-  the definitions and statements, maps each of the paper's 58 claims to its formal statement and
+  the definitions and statements, maps each of the paper's 59 claims to its formal statement and
   proof, and describes how the four published theorems are proved.
 - The paper itself is the English proof. The Lean development follows it section by section.
 
